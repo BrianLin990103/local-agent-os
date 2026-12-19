@@ -6,3 +6,7 @@ __pycache__/
 *.pyc
 .vscode/
 .idea/
+node_modules/
+build/
+dist/
+runtime-dist/

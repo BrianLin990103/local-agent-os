@@ -1,0 +1,62 @@
+{
+  "name": "local-agent-os",
+  "version": "0.1.0",
+  "description": "A local-first GUI AI agent with safe desktop control.",
+  "main": "desktop/main.js",
+  "author": "Brian Lin",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron .",
+    "build:runtime": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\build-runtime.ps1",
+    "build:win": "npm run build:runtime && electron-builder --win nsis",
+    "dist": "npm run build:win"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.brianlin.localagentos",
+    "productName": "Local Agent OS",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**/*",
+      "index.html",
+      "styles.css",
+      "app.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "runtime-dist",
+        "to": "runtime",
+        "filter": [
+          "local-agent-runtime.exe"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Local Agent OS"
+    }
+  },
+  "allowScripts": {
+    "electron@39.8.10": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

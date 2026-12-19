@@ -36,6 +36,23 @@ py -m pip install pyautogui pillow
 
 請注意：桌面控制具有高風險。開發與測試時請保留 Safe Mode，不要讓 Agent 在沒有確認的情況下執行付款、刪除、帳號變更或對外發送。
 
+## Windows 桌面安裝程式
+
+專案現在也支援 Electron + PyInstaller 桌面打包。建置後會產生一般使用者可安裝的 Windows NSIS 安裝程式，安裝程式會自動建立桌面與開始選單捷徑：
+
+```powershell
+npm install
+npm run build:win
+```
+
+輸出位置：`dist/Local Agent OS Setup 0.1.0.exe`。
+
+桌面版採用「Electron Shell + headless Local Runtime」分層：Electron 負責視窗、捷徑與生命週期，Python Runtime 負責 API、記憶與工具。使用者資料會寫到 Windows AppData，不會寫進安裝目錄，也不會把本機記憶或 API Key 打包進 Git。
+
+## 架構參考
+
+桌面產品的分層與體驗參考了 [Hermes Agent](https://github.com/NousResearch/hermes-agent) 的公開桌面架構理念：同一個 Agent Runtime 可以被不同介面共用、模型供應商保持可替換、資料與執行環境分離、GUI 不依賴終端機。這個專案不包含 Hermes Agent 的程式碼，並維持自己的 MIT 開源實作。
+
 ## 模型連接方向
 
 - Ollama：`http://localhost:11434`

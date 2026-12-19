@@ -2,12 +2,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
 import os
+import sys
 import time
 import uuid
 import urllib.parse
 
 ROOT = Path(__file__).parent
-DATA = ROOT / "data"
+RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", ROOT))
+DATA = Path(os.environ.get("LOCAL_AGENT_DATA", str(ROOT / "data")))
 DATA.mkdir(exist_ok=True)
 MEMORY_FILE = DATA / "memory.json"
 EVENTS_FILE = DATA / "events.json"
@@ -86,11 +88,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path in ("/", "/index.html"):
-            return self._file(ROOT / "index.html", "text/html; charset=utf-8")
+            return self._file(RESOURCE_ROOT / "index.html", "text/html; charset=utf-8")
         if parsed.path == "/styles.css":
-            return self._file(ROOT / "styles.css", "text/css; charset=utf-8")
+            return self._file(RESOURCE_ROOT / "styles.css", "text/css; charset=utf-8")
         if parsed.path == "/app.js":
-            return self._file(ROOT / "app.js", "application/javascript; charset=utf-8")
+            return self._file(RESOURCE_ROOT / "app.js", "application/javascript; charset=utf-8")
         if parsed.path.startswith("/data/"):
             return self._file(ROOT / parsed.path.lstrip("/"), "application/octet-stream")
         if parsed.path == "/api/status":
