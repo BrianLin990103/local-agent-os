@@ -1,46 +1,25 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Skydive Rival · Local Agent OS</title>
-  <link rel="stylesheet" href="/styles.css" />
-</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Local Agent OS</title><link rel="stylesheet" href="/styles.css"></head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand"><div class="brand-mark">✦</div><div><strong>LOCAL AGENT OS</strong><span>Skydive Rival / alpha</span></div></div>
-      <nav>
-        <button class="nav-item active" data-view="mission"><span>◈</span> 任務控制台</button>
-        <button class="nav-item" data-view="memory"><span>◉</span> 長期記憶</button>
-        <button class="nav-item" data-view="activity"><span>◌</span> 活動紀錄</button>
-        <button class="nav-item" data-view="settings"><span>⚙</span> 模型與安全</button>
-      </nav>
-      <div class="sidebar-foot"><div class="status-dot"></div><span>本機執行環境</span><small id="runtime">檢查中…</small></div>
-    </aside>
-
-    <main class="main">
-      <header class="topbar"><div><p class="eyebrow">CONTROL CENTER / 01</p><h1 id="page-title">任務控制台</h1></div><div class="top-actions"><span class="pill"><i></i> SAFE MODE</span><button class="icon-btn" id="refresh">↻</button></div></header>
-
-      <section class="view active" id="view-mission">
-        <div class="hero-grid">
-          <div class="hero-card"><div class="hero-copy"><p class="eyebrow">YOUR LOCAL COPILOT</p><h2>讓 Agent 看見、聽見，<br><em>並且真正幫你做事。</em></h2><p class="muted">連接本機模型或 API，保留你的資料在本機，逐步建立屬於你的工作習慣。</p></div><div class="orb"><div class="orb-core"></div><span class="orb-label">READY</span></div></div>
-          <div class="metric-card"><span class="metric-label">MODEL</span><strong id="metric-model">qwen2.5vl:7b</strong><small id="metric-provider">OLLAMA · LOCAL</small><div class="metric-bar"><i></i></div><div class="metric-foot"><span>VISION <b>ON</b></span><span>HEARING <b class="off">OFF</b></span></div></div>
-        </div>
-        <div class="workspace-grid">
-          <div class="panel task-panel"><div class="panel-head"><div><span class="section-kicker">NEW MISSION</span><h3>告訴 Agent 你要完成什麼</h3></div><span class="shortcut">⌘ ↵</span></div><textarea id="task-input" placeholder="例如：整理今天下載的檔案，將發票 PDF 移到財務資料夾，遇到不確定的檔案先問我…"></textarea><div class="composer-foot"><div class="input-tools"><button class="tool active" title="視覺">◉ <span>視覺</span></button><button class="tool" title="語音">◒ <span>語音</span></button><button class="tool" title="螢幕">▣ <span>螢幕</span></button></div><button class="run-btn" id="run-task">啟動任務 <span>→</span></button></div></div>
-          <div class="panel safety-panel"><div class="panel-head"><div><span class="section-kicker">GUARDRAILS</span><h3>安全護欄</h3></div><span class="shield">⌁</span></div><div class="guard-row"><div><strong>操作前確認</strong><small>滑鼠、鍵盤與外部傳送</small></div><label class="switch"><input id="safe-toggle" type="checkbox" checked><span></span></label></div><div class="guard-row"><div><strong>可逆操作優先</strong><small>刪除前先移至回收桶</small></div><label class="switch"><input type="checkbox" checked><span></span></label></div><div class="guard-row"><div><strong>本機資料不外傳</strong><small>除非你明確授權 API</small></div><label class="switch"><input type="checkbox" checked><span></span></label></div><div class="safety-note">⌁ Agent 目前只會在你的電腦上執行，所有高風險操作都需要你的確認。</div></div>
-        </div>
-        <div class="panel timeline-panel"><div class="panel-head"><div><span class="section-kicker">LIVE FEED</span><h3>即時活動</h3></div><button class="text-btn" id="clear-events">清除紀錄</button></div><div id="events" class="events"></div></div>
-      </section>
-
-      <section class="view" id="view-memory"><div class="page-intro"><span class="section-kicker">MEMORY LAYER</span><h2>它會記得你的工作方式。</h2><p class="muted">可編輯、可刪除、可匯出。記憶是你的，不是平台的。</p></div><div class="memory-add"><input id="memory-input" placeholder="新增一條偏好，例如：我喜歡檔案依年份與專案分類"><select id="memory-tag"><option>偏好</option><option>規則</option><option>經驗</option><option>人物</option></select><button class="run-btn" id="add-memory">儲存記憶 <span>+</span></button></div><div id="memories" class="memory-grid"></div></section>
-
-      <section class="view" id="view-activity"><div class="page-intro"><span class="section-kicker">TRACEABILITY</span><h2>每一步都有跡可循。</h2><p class="muted">你可以回看 Agent 做過什麼、哪裡出錯，以及下一次如何避免。</p></div><div id="activity-list" class="activity-list"></div></section>
-
-      <section class="view" id="view-settings"><div class="page-intro"><span class="section-kicker">RUNTIME CONFIG</span><h2>模型與安全設定</h2><p class="muted">API Key 只會存在本機環境；正式接入時請使用 .env，不要把金鑰提交到 Git。</p></div><div class="settings-layout"><div class="panel settings-card"><label>模型供應商<select id="provider"><option value="ollama">Ollama（本機）</option><option value="lmstudio">LM Studio（本機）</option><option value="openai">OpenAI 相容 API</option><option value="anthropic">Anthropic API</option><option value="gemini">Gemini API</option></select></label><label>Base URL<input id="base-url" placeholder="http://localhost:11434"></label><label>模型名稱<input id="model" placeholder="qwen2.5vl:7b"></label><label>API Key <span class="optional">選填</span><input type="password" id="api-key" placeholder="只存在本機，不會顯示"></label><button class="run-btn" id="save-settings">儲存設定 <span>✓</span></button></div><div class="panel architecture"><span class="section-kicker">ARCHITECTURE</span><div class="arch-line"><b>GUI</b><span>→</span><b>LOCAL RUNTIME</b><span>→</span><b>MODEL ADAPTER</b></div><p>視覺：螢幕截圖 / 圖像模型<br>聽覺：麥克風 / 語音轉文字<br>行動：滑鼠鍵盤 / 安全確認<br>記憶：本地 JSON → SQLite / 向量庫</p><div class="todo">NEXT UP<br><b>Ollama 真正推理 · 語音輸入 · 失敗回放</b></div></div></div></section>
-    </main>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">✦</div><div><strong>LOCAL AGENT OS</strong><span>your local copilot</span></div></div>
+  <button class="new-chat" id="new-chat">＋ 新對話</button>
+  <nav><button class="nav-item active" data-view="mission"><span>◌</span> 對話</button><button class="nav-item" data-view="memory"><span>◉</span> 記憶</button><button class="nav-item" data-view="activity"><span>◷</span> 活動紀錄</button><button class="nav-item" data-view="settings"><span>⚙</span> 設定</button></nav>
+  <div class="sidebar-foot"><div class="status-dot"></div><span>本機執行環境</span><small id="runtime">自動偵測中…</small></div>
+</aside>
+<main class="main">
+<header class="topbar"><div><p class="eyebrow">LOCAL AGENT</p><h1 id="page-title">對話</h1></div><div class="top-actions"><span class="pill"><i></i> 本機模式</span><button class="icon-btn" id="refresh">↻</button></div></header>
+<section class="view active" id="view-mission">
+  <div class="chat-shell">
+    <div class="chat-head"><div><strong>和你的 Agent 對話</strong><span id="model-status">正在偵測本機模型…</span></div><div class="model-picker"><span>模型</span><select id="model-select"><option>偵測中…</option></select><button id="scan-models" title="重新偵測模型">↻</button></div></div>
+    <div class="messages" id="messages"><div class="welcome"><div class="welcome-icon">✦</div><h2>今天想讓我幫你做什麼？</h2><p>我可以使用你的本機模型、記住你的偏好，並在執行滑鼠鍵盤操作前先詢問你。</p><div class="suggestions"><button data-suggestion="整理我今天下載的檔案，遇到不確定的先問我">整理檔案</button><button data-suggestion="幫我規劃今天的工作">規劃工作</button><button data-suggestion="告訴我目前本機有哪些模型可以使用">查看模型</button></div></div></div>
+    <div class="composer"><textarea id="chat-input" rows="1" placeholder="傳訊息給 Local Agent…"></textarea><div class="composer-bottom"><div class="composer-hint">Enter 傳送 · Shift + Enter 換行</div><button class="send-btn" id="send-chat">↑</button></div></div>
   </div>
-  <script src="/app.js"></script>
-</body>
-</html>
+  <div class="chat-note">Local Agent 可能會犯錯。重要操作前會要求確認，資料預設留在這台電腦。</div>
+</section>
+<section class="view" id="view-memory"><div class="page-intro"><span class="section-kicker">MEMORY</span><h2>它會記得你的工作方式。</h2><p class="muted">可編輯、可刪除、可匯出。記憶是你的，不是平台的。</p></div><div class="memory-add"><input id="memory-input" placeholder="新增一條偏好，例如：我喜歡檔案依年份與專案分類"><select id="memory-tag"><option>偏好</option><option>規則</option><option>經驗</option><option>人物</option></select><button class="run-btn" id="add-memory">儲存記憶 <span>+</span></button></div><div id="memories" class="memory-grid"></div></section>
+<section class="view" id="view-activity"><div class="page-intro"><span class="section-kicker">ACTIVITY</span><h2>每一步都有跡可循。</h2><p class="muted">回看 Agent 做過什麼、哪裡出錯，以及下一次如何避免。</p></div><div id="activity-list" class="activity-list"></div></section>
+<section class="view" id="view-settings"><div class="page-intro"><span class="section-kicker">SETTINGS</span><h2>設定</h2><p class="muted">模型會自動偵測；只有在你要連接遠端 API 時才需要手動設定。</p></div><div class="settings-layout"><div class="panel settings-card"><label>偏好模型名稱（選填）<input id="model" placeholder="留空則使用自動偵測結果"></label><label>自訂本機端點（選填）<input id="base-url" placeholder="例如 http://localhost:1234/v1"></label><label class="setting-check"><input id="safe-toggle" type="checkbox" checked> 啟用 Safe Mode，敏感操作前先確認</label><button class="run-btn" id="save-settings">儲存設定 <span>✓</span></button></div><div class="panel architecture"><span class="section-kicker">MODEL DETECTION</span><h3>自動偵測</h3><p>啟動時會尋找：</p><ul><li>Ollama：localhost:11434</li><li>LM Studio：localhost:1234</li><li>OpenAI 相容端點：localhost:8000</li></ul><div class="todo">找不到模型時<br><b>啟動 Ollama 或 LM Studio，再按模型旁的重新偵測。</b></div></div></div></section>
+</main></div><script src="/app.js"></script></body></html>

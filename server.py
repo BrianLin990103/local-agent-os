@@ -6,6 +6,7 @@ import sys
 import time
 import uuid
 import urllib.parse
+import urllib.request
 
 ROOT = Path(__file__).parent
 RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", ROOT))
@@ -24,6 +25,44 @@ DEFAULT_SETTINGS = {
     "autonomy": "confirm",
     "safe_mode": True,
 }
+
+def http_json(url, method="GET", payload=None, timeout=1.5):
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    request = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+def detect_models():
+    found = []
+    try:
+        data = http_json("http://localhost:11434/api/tags")
+        found.extend({"id": m.get("name"), "name": m.get("name"), "provider": "ollama", "label": "Ollama · 本機"} for m in data.get("models", []) if m.get("name"))
+    except Exception:
+        pass
+    for base in ("http://localhost:1234/v1", "http://localhost:8000/v1"):
+        try:
+            data = http_json(base + "/models")
+            found.extend({"id": m.get("id"), "name": m.get("id"), "provider": "openai-compatible", "base_url": base, "label": "OpenAI 相容 · 本機"} for m in data.get("data", []) if m.get("id"))
+        except Exception:
+            pass
+    return found
+
+def chat_with_model(body):
+    settings = load_json(SETTINGS_FILE, DEFAULT_SETTINGS)
+    model = body.get("model") or settings.get("model")
+    message = body.get("message", "").strip()
+    models = detect_models()
+    selected = next((m for m in models if m["id"] == model), None)
+    if selected and selected.get("provider") == "ollama":
+        payload = {"model": model, "messages": [{"role": "user", "content": message}], "stream": False}
+        data = http_json("http://localhost:11434/api/chat", "POST", payload, timeout=120)
+        return data.get("message", {}).get("content", "")
+    base = (selected or {}).get("base_url") or settings.get("base_url", "http://localhost:1234/v1").rstrip("/")
+    if not base.endswith("/v1"):
+        base += "/v1"
+    payload = {"model": model, "messages": [{"role": "user", "content": message}], "stream": False}
+    data = http_json(base + "/chat/completions", "POST", payload, timeout=120)
+    return data.get("choices", [{}])[0].get("message", {}).get("content", "")
 
 def load_json(path, default):
     if not path.exists():
@@ -108,6 +147,9 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/events":
             self._json(200, load_json(EVENTS_FILE, []))
             return
+        if parsed.path == "/api/models":
+            self._json(200, {"models": detect_models(), "selected": load_json(SETTINGS_FILE, DEFAULT_SETTINGS).get("model")})
+            return
         self.send_error(404)
 
     def do_POST(self):
@@ -137,6 +179,20 @@ class Handler(BaseHTTPRequestHandler):
             prompt = body.get("prompt", "")
             event("任務", f"收到任務：{prompt[:80]}", {"status": "queued"})
             return self._json(200, {"id": str(uuid.uuid4()), "status": "queued", "message": "任務已加入佇列；目前為安全預覽模式。"})
+
+        if parsed.path == "/api/chat":
+            message = body.get("message", "").strip()
+            if not message:
+                return self._json(400, {"message": "訊息不可為空"})
+            try:
+                reply = chat_with_model(body)
+                if not reply:
+                    raise RuntimeError("模型沒有回覆內容")
+                event("對話", f"完成一輪對話：{message[:60]}")
+                return self._json(200, {"reply": reply, "model": body.get("model")})
+            except Exception as exc:
+                event("對話", f"模型尚未連線：{str(exc)[:100]}")
+                return self._json(200, {"reply": "我已收到你的訊息，但目前找不到可用的本機模型。請先啟動 Ollama 或 LM Studio，再按重新偵測。", "error": str(exc)})
 
         if parsed.path == "/api/desktop":
             action = body.get("action", "")
