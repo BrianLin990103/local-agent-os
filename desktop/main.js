@@ -7,6 +7,11 @@ const PORT = 8765;
 let runtime = null;
 let mainWindow = null;
 
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+}
+
 function runtimePaths() {
   if (app.isPackaged) {
     return { command: path.join(process.resourcesPath, 'runtime', 'local-agent-runtime.exe'), args: [] };
@@ -59,13 +64,23 @@ async function createWindow() {
     minHeight: 620,
     title: 'Local Agent OS',
     backgroundColor: '#ffffff',
+    show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
   mainWindow.loadURL(`http://127.0.0.1:${PORT}`);
+  mainWindow.once('ready-to-show', () => mainWindow.show());
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
-app.whenReady().then(createWindow);
+if (gotLock) {
+  app.on('second-instance', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  });
+  app.whenReady().then(createWindow);
+}
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('before-quit', () => { if (runtime && !runtime.killed) runtime.kill(); });
 app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
