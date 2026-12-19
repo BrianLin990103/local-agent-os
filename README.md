@@ -16,17 +16,15 @@
 
 ## 快速啟動（Windows）
 
-```powershell
-py server.py
-```
-
-然後開啟 <http://127.0.0.1:8765>。
-
-也可以使用 PowerShell 腳本：
+第一次使用，在專案資料夾執行：
 
 ```powershell
-.\start.ps1
+powershell -ExecutionPolicy Bypass -File .\\install-shortcut.ps1
 ```
+
+桌面會建立 **Local Agent OS** 圖示。之後只要雙擊圖示，系統就會自動啟動本機服務並開啟控制台，不需要每次輸入指令。
+
+若不使用桌面圖示，也可以執行 `start.ps1` 或直接使用 `py server.py`。
 
 ## 選配桌面控制
 
