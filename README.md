@@ -1,0 +1,65 @@
+# Local Agent OS
+
+一個純本機、GUI-first 的 AI Agent 控制台，目標是讓 Agent 能夠看見螢幕、理解語音、操作滑鼠鍵盤、記住你的偏好，並從錯誤與回饋中改進。
+
+> 目前版本是可運作的 UI + Local Runtime MVP。模型推理、語音轉文字、桌面控制與長期學習模組採用可插拔架構，逐步接入。
+
+## 已包含
+
+- 深色圖形化控制台，不依賴終端機操作
+- Ollama、LM Studio、OpenAI 相容 API、Anthropic、Gemini 設定入口
+- 本機任務佇列與活動紀錄
+- 可編輯的長期記憶
+- Safe Mode：滑鼠、鍵盤與高風險操作先要求確認
+- 可選 PyAutoGUI 桌面控制適配器
+- 所有資料預設保存在 `data/`
+
+## 快速啟動（Windows）
+
+```powershell
+py server.py
+```
+
+然後開啟 <http://127.0.0.1:8765>。
+
+也可以使用 PowerShell 腳本：
+
+```powershell
+.\start.ps1
+```
+
+## 選配桌面控制
+
+如果要啟用螢幕截圖、滑鼠與鍵盤操作：
+
+```powershell
+py -m pip install pyautogui pillow
+```
+
+請注意：桌面控制具有高風險。開發與測試時請保留 Safe Mode，不要讓 Agent 在沒有確認的情況下執行付款、刪除、帳號變更或對外發送。
+
+## 模型連接方向
+
+- Ollama：`http://localhost:11434`
+- LM Studio：通常是 `http://localhost:1234/v1`
+- OpenAI 相容 API：填入 Base URL 與模型名稱
+
+API Key 不應寫入程式碼或 commit。正式接入時請使用本機 `.env` 或 Windows 使用者環境變數。
+
+## 開發路線圖
+
+1. 接入 Ollama / OpenAI 相容 API 的真正推理與 tool calling
+2. 螢幕擷取 + 視覺模型分析
+3. 麥克風錄音與語音轉文字
+4. 可回放的操作軌跡與錯誤標註
+5. SQLite 記憶庫與向量檢索
+6. 技能插件系統與權限沙盒
+7. 多 Agent 協作、任務排程與可分享工作流
+
+## 安全原則
+
+這不是一個應該「無限制接管電腦」的工具。任何開源版本都應該保留：權限分級、可停止、完整日誌、敏感操作確認、資料本機優先與可撤銷設定。
+
+## License
+
+MIT，詳見 [LICENSE](LICENSE)。
